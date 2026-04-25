@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="dashboard-container entrance">
+        <h1 style="font-weight: 600; letter-spacing: -0.02em;">Hello.</h1>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">Welcome back to your secure dashboard.</p>
+
+        <div id="device-badge" style="display: inline-block; background: rgba(255,255,255,0.05); padding: 6px 14px; border-radius: 20px; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 2rem; border: 1px solid rgba(255,255,255,0.1);">
+            Detecting device...
+        </div>
+
+        <div style="margin: 2rem 0; display: flex; flex-direction: column; gap: 12px;">
+            <a href="/profile.html" style="background: var(--accent-blue); color: white; padding: 0.8rem; border-radius: 12px; text-align: center; font-weight: 500; transition: var(--transition-smooth);">
+                My Profile
+            </a>
+        </div>
+
+        <form action="/logout" method="POST">
+            <button type="submit" class="logout-btn">Sign Out</button>
+        </form>
+    </div>
+
+    <script>
+        async function loadDevice() {
+            try {
+                const response = await fetch('/api/device');
+                const data = await response.json();
+                document.getElementById('device-badge').innerText = `Connected via ${data.device}`;
+            } catch (e) {
+                document.getElementById('device-badge').innerText = 'Device unknown';
+            }
+        }
+        loadDevice();
+    </script>
+</body>
+</html>

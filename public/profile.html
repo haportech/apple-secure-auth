@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+</head>
+<body>
+    <div class="login-container entrance">
+        <form action="/update-profile" method="POST" class="login-form">
+            <h2>My Profile</h2>
+            <div class="input-group">
+                <label for="displayName">Display Name</label>
+                <input type="text" id="displayName" name="displayName" placeholder="Your name" required>
+            </div>
+            <div class="input-group">
+                <label for="bio">Bio</label>
+                <textarea id="bio" name="bio" rows="4" placeholder="Tell us about yourself..."></textarea>
+            </div>
+            <button type="submit">Save Changes</button>
+        </form>
+        <div style="margin-top: 2rem; text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
+            <a href="/dashboard">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script>
+        document.querySelector('form').addEventListener('submit', function() {
+            const btn = this.querySelector('button');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Saving...';
+        });
+
+        async function loadProfile() {
+            const response = await fetch('/api/profile');
+            if (response.ok) {
+                const data = await response.json();
+                document.getElementById('displayName').value = data.displayName;
+                document.getElementById('bio').value = data.bio;
+            } else {
+                window.location.href = '/';
+            }
+        }
+        loadProfile();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('success')) {
+            Toastify({
+                text: "Profile updated successfully!",
+                duration: 3000,
+                gravity: "top",
+                position: "right",
+                style: { background: "linear-gradient(to right, #00b09b, #96c26f)" }
+            }).showToast();
+        }
+    </script>
+</body>
+</html>

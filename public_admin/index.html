@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+</head>
+<body>
+    <div class="admin-container entrance">
+        <h1>Admin Control</h1>
+
+        <table class="user-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Display Name</th>
+                    <th>Bio</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="user-list">
+                <!-- Users will be loaded here -->
+            </tbody>
+        </table>
+
+        <div class="admin-form">
+            <h2 id="form-title">Create New User</h2>
+            <form id="user-form">
+                <input type="hidden" id="edit-id" name="id">
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="input-group">
+                    <label>Display Name</label>
+                    <input type="text" id="displayName" name="displayName" required>
+                </div>
+                <div class="input-group">
+                    <label>Bio</label>
+                    <textarea id="bio" name="bio" rows="3"></textarea>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="password" name="password" placeholder="Leave blank to keep current">
+                </div>
+                <button type="submit" class="btn-submit" id="submit-btn">Create User</button>
+                <button type="button" id="cancel-btn" style="display:none; background:none; color:var(--text-secondary); border:none; cursor:pointer; margin-top:10px; width:100%;">Cancel Edit</button>
+            </form>
+        </div>
+    </div>
+
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script>
+        const userList = document.getElementById('user-list');
+        const userForm = document.getElementById('user-form');
+        const formTitle = document.getElementById('form-title');
+        const submitBtn = document.getElementById('submit-btn');
+        const cancelBtn = document.getElementById('cancel-btn');
+
+        async function loadUsers() {
+            const res = await fetch('/api/users');
+            const users = await res.json();
+            userList.innerHTML = '';
+            users.forEach(user => {
+                userList.innerHTML += `
+                    <tr>
+                        <td>${user.username}</td>
+                        <td>${user.displayName}</td>
+                        <td>${user.bio}</td>
+                        <td>
+                            <button class="btn-edit" onclick="editUser('${user.username}', '${user.displayName}', '${user.bio}')">Edit</button>
+                            <button class="btn-delete" onclick="deleteUser('${user.username}')">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function deleteUser(username) {
+            if (!confirm(`Are you sure you want to delete ${username}?`)) return;
+            const res = await fetch(`/api/users/${username}`, { method: 'DELETE' });
+            if (res.ok) {
+                Toastify({ text: "User deleted successfully", style: { background: "linear-gradient(to right, #ff5f6d, #ffc371)" } }).showToast();
+                loadUsers();
+            }
+        }
+
+        function editUser(username, displayName, bio) {
+            formTitle.innerText = `Edit ${username}`;
+            document.getElementById('username').value = username;
+            document.getElementById('username').readOnly = true;
+            document.getElementById('displayName').value = displayName;
+            document.getElementById('bio').value = bio;
+            document.getElementById('password').value = '';
+            document.getElementById('password').required = false;
+            submitBtn.innerText = 'Update User';
+            cancelBtn.style.display = 'block';
+        }
+
+        cancelBtn.onclick = () => {
+            formTitle.innerText = 'Create New User';
+            userForm.reset();
+            document.getElementById('username').readOnly = false;
+            document.getElementById('password').required = true;
+            submitBtn.innerText = 'Create User';
+            cancelBtn.style.display = 'none';
+        };
+
+        userForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const formData = new FormData(userForm);
+            const data = Object.fromEntries(formData.entries());
+
+            const method = data.username && document.getElementById('username').readOnly ? 'PUT' : 'POST';
+            const url = method === 'PUT' ? `/api/users/${data.username}` : '/api/users';
+
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (res.ok) {
+                Toastify({ text: method === 'PUT' ? "User updated!" : "User created!", style: { background: "linear-gradient(to right, #00b09b, #96c26f)" } }).showToast();
+                cancelBtn.click();
+                loadUsers();
+            } else {
+                Toastify({ text: "Error processing request", style: { background: "linear-gradient(to right, #ff5f6d, #ffc371)" } }).showToast();
+            }
+        };
+
+        loadUsers();
+    </script>
+</body>
+</html>

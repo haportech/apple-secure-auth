@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Environment Secrets
+.env
+
+# Database
+database.db
+
+# Temporary/Migration files
+users.json
+*.js~
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
